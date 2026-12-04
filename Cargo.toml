@@ -3,7 +3,7 @@ name = "xmip-core-identify-certificate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-identify-certificate"
+repository = "https://github.com/xmip-io/xmip-core-identify-certificate"
 description = "Identify by certificate: reads the peer certificate's subject and issuer off the connection, unverified, with the chain riding as proof for the second gate. A xmip-core-identify technology."
 publish.workspace = true
 
