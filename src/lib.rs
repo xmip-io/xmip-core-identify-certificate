@@ -63,7 +63,7 @@ pub struct Certificate;
 
 impl TransportIdentifier for Certificate {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::certificate()
+        identify::mechanism::certificate()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
@@ -96,7 +96,7 @@ impl TransportIdentifier for Certificate {
 
         let handshake = arrival.property(TLS_PEER_VERIFIED).map(str::trim);
         let mechanism = match handshake {
-            Some(_) => xcore::mechanism::mutual_tls(),
+            Some(_) => identify::mechanism::mutual_tls(),
             None => self.mechanism(),
         };
         let mut claim = Presented::passed(mechanism, subject);
