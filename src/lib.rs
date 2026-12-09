@@ -158,8 +158,8 @@ mod tests {
 
         let claim = Certificate
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "CN=party-x.example");
         assert_eq!(claim.established, Established::Passed);
@@ -184,8 +184,8 @@ mod tests {
 
         let claim = Certificate
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.proof(evidence::CERTIFICATE_CHAIN), Some(CHAIN_PEM));
         assert!(
@@ -204,8 +204,8 @@ mod tests {
 
         let claim = Certificate
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "mutual-tls");
         assert_eq!(claim.value, "CN=party-x.example");
@@ -224,8 +224,8 @@ mod tests {
 
         let claim = Certificate
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "CN=party-x.example", "the subject stands");
         assert!(claim.evidence.contains(&(
@@ -245,8 +245,8 @@ mod tests {
 
             let claim = Certificate
                 .identify(&arrival)
-                .expect("read")
-                .expect("a claim");
+                .expect("the arrival should be read")
+                .expect("the arrival should carry a claim");
 
             assert!(
                 claim
@@ -262,7 +262,12 @@ mod tests {
         let properties = [("http.header.host".to_string(), "x".to_string())];
         let arrival = StreamArrival::new(Arriving::Pushed, "https://x/in", &properties);
 
-        assert!(Certificate.identify(&arrival).expect("read").is_none());
+        assert!(
+            Certificate
+                .identify(&arrival)
+                .expect("the arrival should be read")
+                .is_none()
+        );
     }
 
     #[test]
@@ -271,7 +276,9 @@ mod tests {
         properties.push((TLS_PEER_CHAIN.to_string(), "MIIB".to_string()));
         let arrival = StreamArrival::new(Arriving::Pushed, "https://x/in", &properties);
 
-        let failure = Certificate.identify(&arrival).expect_err("not PEM");
+        let failure = Certificate
+            .identify(&arrival)
+            .expect_err("a chain that is not PEM should be refused");
 
         assert!(failure.message.contains("not PEM"), "{failure}");
     }
@@ -281,7 +288,9 @@ mod tests {
         let properties = [(TLS_PEER_FINGERPRINT.to_string(), "SHA256:ab12".to_string())];
         let arrival = StreamArrival::new(Arriving::Pushed, "https://x/in", &properties);
 
-        let failure = Certificate.identify(&arrival).expect_err("no subject");
+        let failure = Certificate
+            .identify(&arrival)
+            .expect_err("a certificate without its subject should be refused");
 
         assert!(failure.message.contains("without its subject"), "{failure}");
     }
@@ -291,6 +300,11 @@ mod tests {
         let properties = properties(true);
         let arrival = StreamArrival::new(Arriving::Scheduled, "sftp://party/out", &properties);
 
-        assert!(Certificate.identify(&arrival).expect("read").is_none());
+        assert!(
+            Certificate
+                .identify(&arrival)
+                .expect("the arrival should be read")
+                .is_none()
+        );
     }
 }
